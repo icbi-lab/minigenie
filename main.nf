@@ -1,102 +1,35 @@
-#!/usr/bin/env nextflow
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    icbi/minigneie
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Github : https://github.com/icbi/minigneie
-----------------------------------------------------------------------------------------
-*/
+nextflow.enable.dsl=2
 
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    IMPORT FUNCTIONS / MODULES / SUBWORKFLOWS / WORKFLOWS
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
+include { MINIGENIE } from './workflows/minigenie.nf'
 
-include { MINIGNEIE  } from './workflows/minigneie'
-include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_minigneie_pipeline'
-include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_minigneie_pipeline'
-include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_minigneie_pipeline'
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    GENOME PARAMETER VALUES
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-// TODO nf-core: Remove this line if you don't need a FASTA file
-//   This is an example of how to use getGenomeAttribute() to fetch parameters
-//   from igenomes.config using `--genome`
-params.fasta = getGenomeAttribute('fasta')
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    NAMED WORKFLOWS FOR PIPELINE
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-//
-// WORKFLOW: Run main analysis pipeline depending on type of input
-//
-workflow ICBI_MINIGNEIE {
-
-    take:
-    samplesheet // channel: samplesheet read in from --input
-
-    main:
-
-    //
-    // WORKFLOW: Run pipeline
-    //
-    MINIGNEIE (
-        samplesheet
-    )
-    emit:
-    multiqc_report = MINIGNEIE.out.multiqc_report // channel: /path/to/multiqc_report.html
-}
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    RUN MAIN WORKFLOW
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
+params.pvacseq     = params.pvacseq     ?: 'data/pvacseq/*.fa'
+params.fusion      = params.fusion      ?: 'data/fusion/*.fa'
+params.samplesheet = params.samplesheet ?: 'assets/samplesheet.csv'
 
 workflow {
+  pvacseq_in_ch = Channel.fromPath(params.pvacseq, checkIfExists: true)
+  fusion_in_ch  = Channel.fromPath(params.fusion,  checkIfExists: true)
 
-    main:
-    //
-    // SUBWORKFLOW: Run initialisation tasks
-    //
-    PIPELINE_INITIALISATION (
-        params.version,
-        params.validate_params,
-        params.monochrome_logs,
-        args,
-        params.outdir,
-        params.input
-    )
+  // samplesheet columns: sample,fasta1,fasta2,barcodes,motifs(or motives),insert_len,optimize_codon
+  minigenie_in_ch = Channel
+    .fromPath(params.samplesheet, checkIfExists: true)
+    .splitCsv(header:true)
+    .map { r ->
+      tuple(
+        r.sample,
+        file(r.fasta1),
+        r.fasta2 ? file(r.fasta2) : null,
+        file(r.barcodes),
+        file(r.motifs ?: r.motives),
+        (r.insert_len as Integer),
+        (r.optimize_codon?.toBoolean() ?: false)
+      )
+    }
 
-    //
-    // WORKFLOW: Run main workflow
-    //
-    ICBI_MINIGNEIE (
-        PIPELINE_INITIALISATION.out.samplesheet
-    )
-    //
-    // SUBWORKFLOW: Run completion tasks
-    //
-    PIPELINE_COMPLETION (
-        params.email,
-        params.email_on_fail,
-        params.plaintext_email,
-        params.outdir,
-        params.monochrome_logs,
-        params.hook_url,
-        ICBI_MINIGNEIE.out.multiqc_report
-    )
+  MINIGENIE(pvacseq_in_ch, fusion_in_ch, minigenie_in_ch)
+
+  // demo: show outputs
+  MINIGENIE.pvacseq_out.view   { "PVACSEQ:   $it" }
+  MINIGENIE.fusion_out.view    { "FUSION:    $it" }
+  MINIGENIE.minigenie_out.view { "MINIGENIE: $it" }
 }
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    THE END
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/

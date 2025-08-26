@@ -1,3 +1,4 @@
+// subworkflows/minigenie.nf
 nextflow.enable.dsl=2
 
 include { PVACSEQ_GENERATE_PROTEIN_FASTA } from '../../../modules/local/generate_protein_fasta/main'
