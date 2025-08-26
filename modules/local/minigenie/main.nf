@@ -1,4 +1,4 @@
-process minigenie {
+process MINIGENIE {
 
     tag "$sample_name"
     label 'minigenie'
@@ -15,7 +15,7 @@ process minigenie {
   
 
     output:
-    path "${sample_name}_minigenes.tsv", emit: minigenes.tsv
+    path "${sample_name}_minigenes.tsv", emit: minigenes_tsv
 
 
     script:
@@ -32,6 +32,7 @@ process minigenie {
 
     """
     python3 bin/minigenie.py \\
-        ${flags.join(' ')}         
+        ${flags.join(' ')}   \\
+        ${task.ext.args ?: ''}      
     """
 }

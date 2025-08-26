@@ -1,4 +1,4 @@
-process generate_fusion_fasta {
+process GENERATE_FUSION_FASTA {
 
     tag "$sample_name"
     label 'fusion_fasta'

@@ -1,35 +1,24 @@
-// TODO nf-core: If in doubt look at other nf-core/subworkflows to see how we are doing things! :)
-//               https://github.com/nf-core/modules/tree/master/subworkflows
-//               You can also ask for help via your pull request or on the #subworkflows channel on the nf-core Slack workspace:
-//               https://nf-co.re/join
-// TODO nf-core: A subworkflow SHOULD import at least two modules
+nextflow.enable.dsl=2
 
-include { SAMTOOLS_SORT      } from '../../../modules/nf-core/samtools/sort/main'
-include { SAMTOOLS_INDEX     } from '../../../modules/nf-core/samtools/index/main'
+include { PVACSEQ_GENERATE_PROTEIN_FASTA } from '../../../modules/local/generate_protein_fasta/main'
+include { GENERATE_FUSION_FASTA }          from '../../../modules/local/generate_fusion_fasta/main'
+include { MINIGENIE as MINIGENIE_PROC }    from '../../../modules/minigenie/main'
 
 workflow MINIGENIE {
 
     take:
-    // TODO nf-core: edit input (take) channels
-    ch_bam // channel: [ val(meta), [ bam ] ]
+      pvacseq_in_ch    // inputs for PVACSEQ_GENERATE_PROTEIN_FASTA
+      fusion_in_ch     // inputs for GENERATE_FUSION_FASTA
+      minigenie_in_ch  // inputs for MINIGENIE module
 
     main:
-
-    ch_versions = Channel.empty()
-
-    // TODO nf-core: substitute modules here for the modules of your subworkflow
-
-    SAMTOOLS_SORT ( ch_bam )
-    ch_versions = ch_versions.mix(SAMTOOLS_SORT.out.versions.first())
-
-    SAMTOOLS_INDEX ( SAMTOOLS_SORT.out.bam )
-    ch_versions = ch_versions.mix(SAMTOOLS_INDEX.out.versions.first())
+      PVACSEQ_GENERATE_PROTEIN_FASTA(pvacseq_in_ch)
+      GENERATE_FUSION_FASTA(fusion_in_ch)
+      MINIGENIE_PROC(minigenie_in_ch)
 
     emit:
-    // TODO nf-core: edit emitted channels
-    bam      = SAMTOOLS_SORT.out.bam           // channel: [ val(meta), [ bam ] ]
-    bai      = SAMTOOLS_INDEX.out.bai          // channel: [ val(meta), [ bai ] ]
-    csi      = SAMTOOLS_INDEX.out.csi          // channel: [ val(meta), [ csi ] ]
-
-    versions = ch_versions                     // channel: [ versions.yml ]
+      pvacseq_out   = PVACSEQ_GENERATE_PROTEIN_FASTA.out
+      fusion_out    = GENERATE_FUSION_FASTA.out
+      minigenie_out = MINIGENIE_PROC.out
+      versions      = Channel.empty()   // keep placeholder; wire real versions later if needed
 }
