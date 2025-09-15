@@ -7,11 +7,11 @@ process MINIGENIE {
     container ""
 
     input:
-    tuple val(sample_name), path(fasta1), path(fasta2) optional true
+    tuple val(sample_name), path(fasta1), path(fasta2), optional: true
     path barcodes
     path motives
     val insert_len
-    val optimize_codon optional true
+    val optimize_codon, optional: true
   
 
     output:
