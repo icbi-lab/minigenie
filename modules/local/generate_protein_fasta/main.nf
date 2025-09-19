@@ -10,10 +10,6 @@ process PVACSEQ_GENERATE_PROTEIN_FASTA {
     tuple val(sample_name), val(sample_tag), path(vcf)
     path phased_vcf, optional: true
     path input_tsv, optional: true
-    val pass_only
-    val mutant_only
-    val aggregate_report_evaluation
-    val downstream_sequence_length
     val flank
     val step_size
 
@@ -25,15 +21,12 @@ process PVACSEQ_GENERATE_PROTEIN_FASTA {
         def flags = []
         if (phased_vcf) flags << "-p ${phased_vcf}"
         if (input_tsv) flags << "--input-tsv ${input_tsv}"
-        if (pass_only) flags << "--pass-only"
-        if (mutant_only) flags << "--mutant-only"
-        if (aggregate_report_evaluation) flags << "--aggregate-report-evaluation"
-        flags << "--downstream-sequence-length ${downstream_sequence_length}"
         flags << "-s ${sample_tag ?: ''}"
 
         """
         pvacseq generate_protein_fasta \\
             ${flags.join(' ')} \\
+            ${task.ext.args ?: ''} \\
             ${vcf} \\
             ${flank} \\
             pvacseq_out_${sample_name}.fasta &&

@@ -1,4 +1,3 @@
-
 nextflow.enable.dsl=2
 
 include { PVACSEQ_GENERATE_PROTEIN_FASTA } from '../../../modules/local/generate_protein_fasta/main'
@@ -11,12 +10,7 @@ workflow MINIGENIE {
     take:
         vcf                 
         phased_vcf          
-        pvacseq_in_tsv      
-        pass                
-        mutant              
-        agg_rep_eval        
-        down_seq_lengt      
-        sample_tag          
+        pvacseq_in_tsv                  
         fusion_table        
         flank_size          
         step_size           
@@ -27,30 +21,29 @@ workflow MINIGENIE {
         PVACSEQ_GENERATE_PROTEIN_FASTA(
             vcf,                 
             phased_vcf,          
-            pvacseq_in_tsv,      
-            pass,                
-            mutant,              
-            agg_rep_eval,        
-            down_seq_lengt,      
+            pvacseq_in_tsv,           
             flank_size,          
             step_size            
         )
 
         GENERATE_FUSION_FASTA(
             fusion_table, 
-            flank_size, 
-            step_size 
         )
 
-
         pvac_keyed   = PVACSEQ_GENERATE_PROTEIN_FASTA.out.map { sample, fasta -> tuple(sample, 'pvac',   fasta) }
+        
         fusion_keyed = GENERATE_FUSION_FASTA.out.map { sample, fasta -> tuple(sample, 'fusion', fasta) }
 
 
+        combined_fastas = pvac_keyed.mix(fusion_keyed)
+
+        MINIGENIE_PROC(
+            combined_fastas,
+        )
 
     emit:
       pvacseq_out   = PVACSEQ_GENERATE_PROTEIN_FASTA.out
       fusion_out    = GENERATE_FUSION_FASTA.out
       minigenie_out = MINIGENIE_PROC.out
-      versions      = Channel.empty()  
+      versions      = ch_versions
 }

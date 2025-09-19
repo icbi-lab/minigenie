@@ -8,8 +8,6 @@ process GENERATE_FUSION_FASTA {
 
     input:
     tuple val(sample_name), path(fusions)
-    val flank
-    val step_size
 
     output:
     path "fusion_out_${sample_name}.fasta", emit: fusion_fasta
@@ -18,13 +16,12 @@ process GENERATE_FUSION_FASTA {
     script:
     def flags = []
     flags << "-i ${fusions}"
-    flags << "-f ${flank}"
-    flags << "-s ${step_size}"
     flags << "-o fusion_out_${sample_name}.fasta"
 
 
     """
     python3 bin/fusion_fasta.py \\
-        ${flags.join(' ')}         
+        ${flags.join(' ')}   \\
+        ${task.ext.args ?: ''}        
     """
 }
