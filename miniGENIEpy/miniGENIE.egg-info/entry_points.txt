@@ -1,0 +1,2 @@
+[console_scripts]
+minigenie = miniGENIE.main:main

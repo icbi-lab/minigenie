@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: miniGENIE
+Version: 0.1.0
+Summary: Generate minigenes for immune screens
+Home-page: https://github.com/your-repo/miniGENIE
+Author: Your Name
+Author-email: Your Name <you@example.com>
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Dynamic: author
+Dynamic: home-page
+Dynamic: license-file
+Dynamic: requires-python
