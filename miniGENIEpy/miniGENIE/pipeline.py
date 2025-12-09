@@ -52,13 +52,26 @@ class Pipelines:
         ncTSA_data = check_data(samplesheet, 'novumRNA_table')
 
 
-        if snp_data and fusion_data and splice_data and ncTSA_data:
+        if snp_data:
 
             snp_fasta = samplesheet.loc[samplesheet['sample_id'] == sample_id, 'snp_fasta'].squeeze()
+                
+            mt_fasta, wt_fasta = local_utils.split_fasta_mt_wt(snp_fasta, sample_id)
+
+            snp_minigenes = minigenes.generate_snp_minigenes(fasta=mt_fasta)
+
+            wt_snp_minigenes = minigenes.generate_wt_minigenes(fasta=wt_fasta)
+
+        else:
+
+            snp_minigenes = []
+
+            wt_snp_minigenes = []
+
+
+        if splice_data:
 
             splice_site_fasta = samplesheet.loc[samplesheet['sample_id'] == sample_id, 'splice_site_fasta'].squeeze()
-
-            mt_fasta, wt_fasta = local_utils.split_fasta_mt_wt(snp_fasta, sample_id)
 
             splice_site_minigenes = minigenes.generate_splice_site_minigenes()
 
@@ -66,59 +79,35 @@ class Pipelines:
 
                 SeqIO.write(splice_site_minigenes, out_handle, "fasta")
 
-            snp_minigenes = minigenes.generate_snp_minigenes(fasta=mt_fasta)
+        else:
 
-            ncTSA_minigenes = ncTSAs.get_insert()
-
-            fusions_minigenes, wt_fusions, fusion_df = minigenes.generate_fusion_minigenes()
-
-            mt_minigenes = snp_minigenes + fusions_minigenes + splice_site_minigenes + ncTSA_minigenes
-
-            wt_minigenes = wt_fusions + minigenes.generate_wt_minigenes(fasta=wt_fasta)
-
-
-        elif snp_data and splice_data and not fusion_data:
-
-            snp_fasta = samplesheet.loc[samplesheet['sample_id'] == sample_id, 'snp_fasta'].squeeze()
-
-            splice_site_fasta = samplesheet.loc[samplesheet['sample_id'] == sample_id, 'splice_site_fasta'].squeeze()
-
-            mt_fasta, wt_fasta = local_utils.split_fasta_mt_wt(snp_fasta, sample_id)
-
-            splice_site_minigenes = minigenes.generate_splice_site_minigenes(fasta=splice_site_fasta)
-
-            with open(f'{self.args.output_dir}{sample_id}splice_site_minigenes.faa', "w") as out_handle:
-
-                SeqIO.write(splice_site_minigenes, out_handle, "fasta")
-
-            mt_minigenes, wt_fusions, fusion_df = minigenes.generate_minigenes(fasta=mt_fasta)
-
-            mt_minigenes = mt_minigenes + splice_site_minigenes
-
-            wt_minigenes = list(SeqIO.parse(wt_fasta, "fasta"))
-
-
-        elif snp_data and not splice_data and not fusion_data:
-
-            snp_fasta = samplesheet.loc[samplesheet['sample_id'] == sample_id, 'snp_fasta'].squeeze()
-
-            mt_fasta, wt_fasta = local_utils.split_fasta_mt_wt(snp_fasta, sample_id)
-
-            mt_minigenes, wt_fusions, fusion_df = minigenes.generate_minigenes(fasta=mt_fasta)
-
-            wt_minigenes = list(SeqIO.parse(wt_fasta, "fasta"))
+            splice_site_minigenes = []    
 
         
-        elif not snp_data and not splice_data and fusion_data:
+        if ncTSA_data:
+            
+            ncTSA_minigenes = ncTSAs.get_insert()
+        
+        else:
 
-            mt_fasta = None
+            ncTSA_minigenes = []
 
-            mt_minigenes, wt_minigenes, fusion_df = minigenes.generate_minigenes(fasta=mt_fasta)
 
+        if fusion_data:
+                    
+            fusions_minigenes, wt_fusions, fusion_df = minigenes.generate_fusion_minigenes()
 
         else:
-            raise ValueError("Analysis aborted: Both SNP data and Fusion data flags are FALSE.")
 
+            fusions_minigenes = []
+
+            wt_fusions = []
+
+            fusion_df = None
+
+        mt_minigenes = snp_minigenes + fusions_minigenes + splice_site_minigenes + ncTSA_minigenes
+
+        wt_minigenes = wt_fusions + wt_snp_minigenes
         
 
         with open(f'{self.args.output_dir}{sample_id}MT_minigenes.faa', "w") as out_handle:
