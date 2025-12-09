@@ -35,8 +35,7 @@ def setup_minigenes_parser(subparsers):
     parser.add_argument(
         '--SampleSheet', '-S', required=True,
         help=(
-            '.csv file containing the sample information. Must have the columns sample_id, vcf. '
-            'Optional columns: phased_vcf, input_TSV (A pVACseq TSV file for subsetting the input VCF).'
+            'comma seperated .csv samplesheet according to SampleSheet_example.csv'
         )
     )
 
