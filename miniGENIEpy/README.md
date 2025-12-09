@@ -49,18 +49,17 @@ Pipeline for generating nucleotide sequences for minigenes.
 
 ```
 minigenie minigenes \
-  --SampleSheet SAMPLESHEET \
-  --output_dir OUTPUT_DIR \
-  [--flank FLANK] \
-  [--workdir WORKDIR] \
-  [--blast_peptide_length BLAST_PEPTIDE_LENGTH] \
-  [--insert_length INSERT_LENGTH] \
-  [--step_size STEP_SIZE] \
-  --ref_prot REF_PROT \
-  [--motiv_filter MOTIV_FILTER] \
+  --SampleSheet PATH \
+  --output_dir PATH \
+  [--flank INT] \
+  [--workdir PATH] \
+  [--pepmatch_peptide_length INT] \
+  [--insert_length INT] \
+  [--step_size INT] \
+  --ref_prot PATH \
+  [--motiv_filter PATH] \
   [--optimize_codon] \
-  [--barcodes BARCODES] \
-  [--input_tsv INPUT_TSV]
+  [--barcodes PATH]
 ```
 
 ### Arguments:
