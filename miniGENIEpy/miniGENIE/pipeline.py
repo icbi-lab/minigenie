@@ -3,7 +3,6 @@ from Bio import SeqIO
 from concurrent.futures import ThreadPoolExecutor
 import logging
 import os
-from time import sleep
 import re
 from miniGENIE import filter as filters
 from miniGENIE import singleton

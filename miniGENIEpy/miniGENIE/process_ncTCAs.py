@@ -2,8 +2,8 @@ import pysam
 import pandas as pd 
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
-import os
-from contextlib import redirect_stderr
+
+
 
 
 def extract_sequence_from_fasta_string(fasta_entry_string):

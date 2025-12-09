@@ -27,18 +27,19 @@ class CustomEggInfoCommand(egg_info):
 setup(
     name="miniGENIE",  # The name of your package
     version="0.1",  # Package version
-    author="Your Name",  # Replace with your name
-    author_email="your.email@example.com",  # Replace with your email
+    author="Raphael Gronauer",  # Replace with your name
+    author_email="raphael.gronauer@i-med.ac.at",  # Replace with your email
     description="A pipeline for generating nucleotide sequences for minigenes.",  # Short description
     long_description=open("README.md").read(),  # Read long description from README.md
     long_description_content_type="text/markdown",  # Ensure the README is rendered correctly on PyPI
-    url="https://github.com/your-repo/miniGENIE",  # Replace with your repository URL
+    url="https://github.com/icbi-lab/minigenie",  # Replace with your repository URL
     packages=find_packages(),  # Automatically discover all packages
-    install_requires=[
-        "pandas>=1.0",  # Pandas for data manipulation
-        "biopython>=1.77",  # Biopython for sequence processing
-        "pysam>=0.22.1",
+    install_requires=["biopython>=1.77",
+        "numpy>=2.2.6",
         "openpyxl",
+        "pandas>=1.0",
+        "polars>=1.35.2",
+        "pysam>=0.22.1"
     ],
     entry_points={
         "console_scripts": [

@@ -50,7 +50,6 @@ def setup_minigenes_parser(subparsers):
     parser.add_argument('--motiv_filter', '-MF', help='csv file containing a column Sequence wich contains nucleotide motives wich should not occure in the final minigene construct (e.g. restiction enzyme cutting sites)')
     parser.add_argument('--optimize_codon','-oc', action='store_true',help='apply codon optimization to the minigene sequence')
     parser.add_argument('--barcodes','-BC', help='file with baccode sequences one barcode per line')
-    parser.add_argument('--input_tsv','-itsv', help = 'look pvactools documnetation')
 
 
 
