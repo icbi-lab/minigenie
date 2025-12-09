@@ -20,6 +20,20 @@ import numpy as np
 from time import sleep
 from pepmatch import Preprocessor, Matcher
 
+def safe_translate(nt_seq):
+    """
+    A helper function to safely translate a nucleotide sequence.
+    Assumes the input is NOT 'Failed' or NaN based on the numpy.where check.
+    """
+    try:
+        # Use str(Seq(nt_seq).translate()) to get the AA string
+        return str(Seq(nt_seq).translate())
+    except Exception as e:
+        # Catch unexpected translation errors (e.g., non-ATGC characters)
+        # You can log this error if needed. For now, return an empty string.
+        # print(f"Translation error on sequence: {nt_seq}. Error: {e}")
+        return ''
+
 class minigenes():
 
     def __init__(self, samplesheet, sample_id):
@@ -87,8 +101,8 @@ class minigenes():
         left_crop = self.crop 
         right_crop = left_crop+self.args.insert_length
 
-        print(left_crop)
-        print(right_crop)
+        #print(left_crop)
+        #print(right_crop)
 
         fasta_records = list(SeqIO.parse(fasta, "fasta"))
 
@@ -113,15 +127,15 @@ class minigenes():
                 snp_minigenes.append(SeqRecord(Seq(sequence),id=record_id, description=record_description))
 
             else:
-                print(f'Sequence = {record_id}')
-                print(f'Length raw sequence {len(sequence)}')
+                #print(f'Sequence = {record_id}')
+                #print(f'Length raw sequence {len(sequence)}')
                 sequence = sequence[left_crop:]
-                print(f'Length cropt sequence {len(sequence)}')
-                print(sequence)
+                #print(f'Length cropt sequence {len(sequence)}')
+                #print(sequence)
                 if len(sequence) > self.args.insert_length:
 
                     minigenes = self.sliding_window.apply_window(sequence,record_id,record_description)
-                    print(minigenes)
+                    #print(minigenes)
                     snp_minigenes.extend(minigenes)
             
                 else:
@@ -428,12 +442,12 @@ class output_generator():
 
         mt_records = []
         for record in SeqIO.parse(fasta, "fasta"): 
-            if record.id.startswith("MT") or record.id.startswith("Splicesite_"):
+            if record.id.startswith("MT") or record.id.startswith("Splicesite_") or record.id.startswith('ncTSA'):
                 record.name = record.id.replace("MT.","").replace("MT_", "")
                 if re.search(r'\.\d{2}$', record.name):
                     record.name = re.sub(r'\.\d{2}$', '', record.name)
                 mt_records.append(record)
-        
+        print(mt_records)
         wt_records = []
         
         for record in SeqIO.parse(fasta, "fasta"):
@@ -519,19 +533,9 @@ class output_generator():
         print(df)
         df.to_csv(f'{self.args.output_dir}{sample_id}_minigene_constructs_debugg2.tsv', index=False, sep="\t")
 
-        blast_hits = pd.read_csv(f'{self.args.output_dir}{sample_id}_Filtered_blast_hits.csv',sep="\t",
-                                             header=None,
-                                             names=[
-                                                 "peptide_id",
-                                                 "ref_match_protein_id",
-                                                 "query_len",
-                                                 "align_len",
-                                                 "number_ident",
-                                                 "peptide_seq",
-                                                 ],
-                                                 )
-        
-        hits = blast_hits['peptide_id'].to_list()
+        blast_hits = pd.read_csv(f'{self.args.workdir}{sample_id}Filtered_pepmatch_results.csv',sep=",")   
+        hits = blast_hits['Query ID'].to_list()
+
         df['blast_hit'] = df['ID'].apply(lambda x: 'yes' if any(x in hit for hit in hits) else 'no')
 
         df['gene_1'] = df['ID'].apply(lambda x: 
@@ -592,7 +596,24 @@ class output_generator():
         df['ref1_93nt_sequence'] = df['ref1_sequence'].str[left_cut : -right_cut]
         df['ref2_93nt_sequence'] = df['ref2_sequence'].str[left_cut : -right_cut]
 
-        df['31aa_sequence'] = df['93nt_sequence'].apply(lambda x: str(Seq(x).translate())if pd.notna(x) else None)
+
+        # Apply the logic using numpy.where
+        df['31aa_sequence'] = np.where(
+            # --- CONDITION: Check for 'Failed' or NaN ---
+            # 1. Check if the string CONTAINS 'Failed' (case-sensitive)
+            (df['93nt_sequence'].str.contains('Failed', na=False)) |
+            # 2. Check if the value is NaN
+            (df['93nt_sequence'].isna()),
+            
+            # --- THEN: (If Failed or NaN) ---
+            # Set the AA sequence to an empty string.
+            '',
+            
+            # --- ELSE: (If valid sequence) ---
+            # Apply the safe_translate function to the remaining rows.
+            df['93nt_sequence'].apply(safe_translate)
+)
+
         df['ref1_31aa_sequence'] = df['ref1_93nt_sequence'].apply(lambda x: str(Seq(x).translate())if pd.notna(x) else None)
         df['ref2_31aa_sequence'] = df['ref2_93nt_sequence'].apply(lambda x: str(Seq(x).translate())if pd.notna(x) else None)
 

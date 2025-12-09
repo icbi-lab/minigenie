@@ -21,20 +21,21 @@ class slidingWindow():
             
         records = []
 
+        start = 0
+        end = len(sequence) - self.args.insert_length + 1
+
         if len(sequence) > self.args.insert_length:
 
-            start = 0
-            end = len(sequence) - self.args.insert_length + 1
-
-            for i, start in enumerate(range(start, end, self.args.step_size)):
-
-                window_seq = sequence[start:start + self.args.step_size]
-                print(window_seq)
+            for i, start in enumerate(range(start, end, self.args.step_size), start=0):
+                #print(sequence)
+                #print(start)
+                window_seq = sequence[start:start + self.args.insert_length]
+                #print(window_seq)
                 window_id = f"{id}.{i:02d}"
 
                 records.append(SeqRecord(Seq(window_seq), id=window_id, description=desc))
             
-            print(records)
+            #print(records)
         
         return records
             
@@ -159,10 +160,12 @@ class process_sequences():
     @staticmethod
     def parse_pepmatch_hits(pep_hits):
 
-        pep_hits_df = pep_hits[['Query ID','Gene','Mismatches']]
+        pep_hits_df = pep_hits[['Query ID','Matched Sequence','Gene','Mismatches']]
         pep_hits_df['Query ID'] = pep_hits_df['Query ID'].str.replace(r'\.for_blast.*', '', regex=True)
 
         pep_hits_df = pep_hits_df.drop_duplicates(subset=['Query ID','Gene'], keep='first')
+
+        pep_hits_df.dropna(subset=['Matched Sequence'], inplace=True)
 
         return pep_hits_df
     

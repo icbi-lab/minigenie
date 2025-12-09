@@ -7,10 +7,10 @@ from time import sleep
 import re
 from miniGENIE import filter as filters
 from miniGENIE import singleton
-from miniGENIE import runner
 from miniGENIE import modules
 from miniGENIE import process_sequences
 from miniGENIE import utils as local_utils
+from miniGENIE import process_ncTSAs
 import polars as pl
 
 def check_data(df,column):
@@ -40,6 +40,7 @@ class Pipelines:
     def run_minigenes(self, samplesheet, sample_id):
 
         minigenes = modules.minigenes(samplesheet=samplesheet, sample_id=sample_id)
+        ncTSAs = process_ncTSAs.extract_ncTSAs(samplesheet=samplesheet, sample_id=sample_id)
         pepmatch = modules.checkpeptides()
         filtering = modules.filtering()
         output = modules.output_generator(samplesheet=samplesheet)
@@ -48,9 +49,10 @@ class Pipelines:
         snp_data = check_data(samplesheet,'snp_fasta')
         fusion_data = check_data(samplesheet,'fusion_table')
         splice_data = check_data(samplesheet, 'splice_site_fasta')
+        ncTSA_data = check_data(samplesheet, 'novumRNA_table')
 
 
-        if snp_data and fusion_data and splice_data:
+        if snp_data and fusion_data and splice_data and ncTSA_data:
 
             snp_fasta = samplesheet.loc[samplesheet['sample_id'] == sample_id, 'snp_fasta'].squeeze()
 
@@ -66,9 +68,11 @@ class Pipelines:
 
             snp_minigenes = minigenes.generate_snp_minigenes(fasta=mt_fasta)
 
+            ncTSA_minigenes = ncTSAs.get_insert()
+
             fusions_minigenes, wt_fusions, fusion_df = minigenes.generate_fusion_minigenes()
 
-            mt_minigenes = snp_minigenes + fusions_minigenes + splice_site_minigenes
+            mt_minigenes = snp_minigenes + fusions_minigenes + splice_site_minigenes + ncTSA_minigenes
 
             wt_minigenes = wt_fusions + minigenes.generate_wt_minigenes(fasta=wt_fasta)
 
@@ -134,10 +138,10 @@ class Pipelines:
         pepmatch_results = pepmatch.check_peptides(pep_file=pepmatch_records)
         pepmatch_results = pepmatch_results.to_pandas()
 
-        pepmatch_results.to_csv(f'{self.args.workdir}/pepmatch_results.csv')
+        pepmatch_results.to_csv(f'{self.args.workdir}{sample_id}pepmatch_results.csv')
 
         filtered_pepmach = process_sequences.process_sequences.parse_pepmatch_hits(pep_hits = pepmatch_results)
-        filtered_pepmach.to_csv(f'{self.args.workdir}/Filtered_pepmatch_results.csv')
+        filtered_pepmach.to_csv(f'{self.args.workdir}{sample_id}Filtered_pepmatch_results.csv')
 
 
         
@@ -148,6 +152,8 @@ class Pipelines:
 
         logging.info(f"Started Backtranslation for sample {sample_id}.")
         mt_minigenes = filtering.filter_and_backtranslate_minigenes(mt_minigenes)
+
+        print(mt_minigenes)
         
         wt_minigenes = filtering.filter_and_backtranslate_minigenes(wt_minigenes)
 
