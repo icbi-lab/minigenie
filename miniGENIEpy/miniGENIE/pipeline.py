@@ -142,7 +142,7 @@ class Pipelines:
         logging.info(f"Started Backtranslation for sample {sample_id}.")
         mt_minigenes = filtering.filter_and_backtranslate_minigenes(mt_minigenes)
 
-        print(mt_minigenes)
+        #print(mt_minigenes)
         
         wt_minigenes = filtering.filter_and_backtranslate_minigenes(wt_minigenes)
 

@@ -364,7 +364,7 @@ class filtering:
                 if self.args.motiv_filter:
                     
                     #logging.info(f"Filter sequences")
-                    sequence = filters.filter_unfavorable_sequences(sequence, motifs=motifs)
+                    sequence, note = filters.filter_unfavorable_sequences(sequence, motifs=motifs)
 
                 
 
@@ -379,6 +379,7 @@ class filtering:
                 #print('return_seq')
                 #print(seq_new)
                 new_record.seq = seq_new
+                new_record.description = new_record.description + note
 
                 #logging.info(f"Finished Short Sequence processing")
 
@@ -447,7 +448,7 @@ class output_generator():
                 if re.search(r'\.\d{2}$', record.name):
                     record.name = re.sub(r'\.\d{2}$', '', record.name)
                 mt_records.append(record)
-        print(mt_records)
+        #print(mt_records)
         wt_records = []
         
         for record in SeqIO.parse(fasta, "fasta"):
@@ -469,8 +470,15 @@ class output_generator():
             "Sequence": [str(record.seq) for record in mt_records],
         }
         )
+        
         df[['Description','Barcodes']] = df['Desc'].str.split('Barcode_',expand=True)
         df.drop(columns=['Desc'], inplace=True)
+
+        df['Note'] = df['Description'].str.contains(
+            'Failed to remove unfavorable patterns from sequence', 
+            na=False
+        ).map({True: 'Failed to remove unfavorable patterns from sequence', False: ''})
+        df['Description'] = df['Description'].str.replace('Failed to remove unfavorable patterns from sequence', '', regex=False)
         df['Barcode_Label'] = df.groupby('Description').cumcount() + 1
         df['Barcode_Label'] = 'Barcode ' + df['Barcode_Label'].astype(str)
 
@@ -483,8 +491,8 @@ class output_generator():
 
         }
         )
-        print(df1)
-        print(df1['Desc'])
+        #print(df1)
+        #print(df1['Desc'])
 
         df1[['Description','Barcodes']] = df1['Desc'].str.split('Barcode_',expand=True)
         df1.drop(columns=['Desc'], inplace=True)
@@ -530,7 +538,7 @@ class output_generator():
                         df.at[i1,'ref1_sequence'] = row2["Sequence"]
                         df.at[i1,'ref1_barcode'] = row2["Barcodes"]
                         df.at[i1,'ref1_Barcode_Label'] = row2["Barcode_Label"]
-        print(df)
+        #print(df)
         df.to_csv(f'{self.args.output_dir}{sample_id}_minigene_constructs_debugg2.tsv', index=False, sep="\t")
 
         blast_hits = pd.read_csv(f'{self.args.workdir}{sample_id}Filtered_pepmatch_results.csv',sep=",")   
@@ -693,7 +701,7 @@ class output_generator():
 
         df.to_csv(f'{self.args.output_dir}{sample_id}_minigene_constructs_debugg7.tsv', index=False, sep='\t')
         df1.to_csv(f'{self.args.output_dir}{sample_id}_minigene_constructs_debugg.csv')
-        df  = df[['ID','Sequence','93nt_sequence','31aa_sequence','Description','Barcodes','Barcode_Label','ref1_sequence','ref1_93nt_sequence','ref1_31aa_sequence','ref1_barcode','ref1_Barcode_Label','ref2_sequence','ref2_93nt_sequence','ref2_31aa_sequence','ref2_barcode','ref2_Barcode_Label','blast_hit','gene_1','gene_2','TPM_gene1','TPM_gene2','split_reads1','split_reads2','discordant_mates','coverage1','coverage2']]
+        df  = df[['ID','Sequence','93nt_sequence','31aa_sequence','Description','Note','Barcodes','Barcode_Label','ref1_sequence','ref1_93nt_sequence','ref1_31aa_sequence','ref1_barcode','ref1_Barcode_Label','ref2_sequence','ref2_93nt_sequence','ref2_31aa_sequence','ref2_barcode','ref2_Barcode_Label','blast_hit','gene_1','gene_2','TPM_gene1','TPM_gene2','split_reads1','split_reads2','discordant_mates','coverage1','coverage2']]
         df.to_csv(f'{self.args.output_dir}{sample_id}_minigene_constructs.tsv', index=False, sep='\t')
 
         df1 = df[['ID','Sequence','ref1_sequence','ref2_sequence']].copy()
@@ -708,7 +716,7 @@ class output_generator():
 
         # Process ref1_sequence
         ref1_map = get_combined_ids(df1, 'ref1_sequence')
-        print(ref1_map)
+        #print(ref1_map)
         df1['ID_ref1'] = df1.apply(
             lambda row: ref1_map.get(row['ref1_sequence'], row['ID']) if pd.notna(row['ref1_sequence']) else '',
             axis=1

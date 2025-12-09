@@ -78,14 +78,14 @@ def filter_unfavorable_sequences(sequence, motifs):
     for motif in motifs:
         if re.search(motif, modified_sequence_str):
             #print("Failed to remove unfavorable patterns from sequence")
-            return sequence + "Failed to remove unfavorable patterns from sequence"
+            return sequence , "Failed to remove unfavorable patterns from sequence"
 
     # Step 2: Verify that the translation is preserved.
     if Seq(modified_sequence_str).translate() != Seq(sequence).translate():
-        return "Failed to remove unfavorable patterns from sequence"
+        return '' ,"Failed to remove unfavorable patterns from sequence"
 
     # Step 3: Both checks passed; return the modified sequence.
-    return modified_sequence_str
+    return modified_sequence_str, ''
 
 def filter_dublicated_sequences(records):
 
