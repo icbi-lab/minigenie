@@ -69,14 +69,13 @@ minigenie minigenes \
 * `--output_dir, -O` — Output directory
 * `--flank, -F` — Length of 3' overhang in provided AA FASTA (default depends on input)
 * `--workdir, -w` — Directory for intermediate files (default: created inside output)
-* `--blast_peptide_length, -Bl` — Range of peptide chunk lengths to BLAST (default: `8-11`)
+* `--pepmatch_peptide_length, -Pl` — Range of peptide chunk lengths to check with pepmatch against reference proteome (default: 8-11)
 * `--insert_length, -I` — AA length of minigene (default: `31`)
 * `--step_size, -s` — Sliding window step size (default: `5`)
-* `--ref_prot, -rp` — Comma-separated list of reference BLAST databases
+* `--ref_prot, -rp` — path of fasta file with the reference proteome
 * `--motiv_filter, -MF` — CSV with column `Sequence` listing unwanted nucleotide motifs
 * `--optimize_codon, -oc` — Apply codon optimization
 * `--barcodes, -BC` — File with one barcode per line
-* `--input_tsv` — pVACseq TSV file for filtering input VCF
 
 ---
 
