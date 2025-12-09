@@ -64,7 +64,7 @@ minigenie minigenes \
 
 ### Arguments:
 
-* `--SampleSheet, -S` — CSV with columns: `sample_id`, `vcf` (optional: `phased_vcf`, `input_TSV`)
+* `--SampleSheet, -S` — CSV samplesheet according to SampleSheet_example.csv
 * `--output_dir, -O` — Output directory
 * `--flank, -F` — Length of 3' overhang in provided AA FASTA (default depends on input)
 * `--workdir, -w` — Directory for intermediate files (default: created inside output)

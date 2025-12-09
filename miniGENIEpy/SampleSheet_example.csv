@@ -1,0 +1,2 @@
+sample_id,snp_fasta,splice_site_fasta,fusion_table,expression_table,novumRNA_table,novumRNA_bam,pool_id
+TEST1,nextNEOpi_v1.6.0/analyses/TEST1/06_proteinseq/TEST1_long_peptideSeq_pVACseq.fasta,nextNEOpi_v1.6.0/analyses/TEST1//06_proteinseq/TEST1_long_peptideSeq_pVACsplice.fasta,nextNEOpi_v1.6.0/analyses/TEST1/11_Fusions_Arriba/TEST1_tumor_RNA_fusions.tsv,nextNEOpi_v1.6.0/analyses/TEST1/04_expression/TEST1_genes.tpm_final.txt,NovumRNA/Final_MHCI/TEST1_final_class_I_prediction.tsv,NovumRNA/intermediate_results/02_alignment/TEST1_Aligned.sortedByCoord.out.bam,
