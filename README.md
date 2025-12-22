@@ -6,9 +6,9 @@ miniGENIE is an easy-to-use, Python-based software package designed to automate 
 
 ## About 
 
-miniGENIEpy is a python package wich works as a stadalone software to generate minigenes from fasta files or the respective output files from nextNEOpi or NovumRNA.
-miniGENIEnf is coming soon and implements minigeneie as a nextflow module to integrate it into existing or new nextflow pipelines.
+miniGENIEpy is a python package which works as a standalone software to generate minigenes from fasta files or the respective output files from nextNEOpi or NovumRNA.
+miniGENIEnf is coming soon and implements minigenie as a nextflow module to integrate it into existing or new nextflow pipelines.
 
-## Instalation
+## Installation
 
-For installation instruction look up the README in the respective python or nextflow folder
+For installation instructions look up the README in the respective python or nextflow folder
